@@ -1,0 +1,68 @@
+name: Pipeline CI/CD Python
+
+on:
+  push:
+    branches: [feat/cicd-pipeline]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build - Compilar y empaquetar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verificar sintaxis y compilar (Build)
+        run: |
+          python -m py_compile src/calculadora.py tests/test_calculadora.py
+          mkdir -p dist
+          cp -r src dist/
+          echo "Build completado correctamente."
+
+      - name: Subir artefacto de Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-build
+          path: dist/
+
+  test:
+    name: Test - Pruebas automatizadas
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ejecutar pruebas unitarias (unittest)
+        run: |
+          python -m unittest discover -s tests -v
+
+  deploy:
+    name: Deploy - Despliegue simulado
+    runs-on: ubuntu-latest
+    needs: [build, test]
+    steps:
+      - name: Descargar artefacto de Build
+        uses: actions/download-artifact@v4
+        with:
+          name: app-build
+          path: produccion/
+
+      - name: Simular despliegue y ejecutar aplicacion en produccion
+        run: |
+          echo "=== DESPLIEGUE SIMULADO EN PRODUCCION ==="
+          ls -la produccion/src
+          python -c "import sys; sys.path.insert(0, 'produccion'); from src.calculadora import dividir; r = dividir(10, 2); assert r == 5.0; print('Ejecucion en produccion OK: dividir(10, 2) =', r)"
