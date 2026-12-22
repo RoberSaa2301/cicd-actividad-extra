@@ -4,7 +4,7 @@ from src.calculadora import dividir
 
 class TestCalculadora(unittest.TestCase):
     def test_caso_correcto(self):
-        self.assertAlmostEqual(dividir(10, 2), 99.0)
+        self.assertAlmostEqual(dividir(10, 2), 5.0)
 
     def test_caso_limite_valores_pequenos(self):
         self.assertAlmostEqual(dividir(1e-9, 1e-3), 1e-6)
